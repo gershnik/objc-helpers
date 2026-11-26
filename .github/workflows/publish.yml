@@ -13,7 +13,8 @@ jobs:
 
   main:
     runs-on: macOS-latest
-    permissions: write-all
+    permissions:
+      contents: write
     needs: make-framework
     steps:
     - name: Checkout
@@ -23,8 +24,13 @@ jobs:
       shell: python
       run: |
         import os
+        import sys
         ref = os.environ['GITHUB_REF']
-        name = ref[ref.rfind('/') + 2:]
+        prefix = 'refs/tags/v'
+        if not ref.startswith(prefix):
+          print("not a release ref", file=sys.stderr)
+          sys.exit(1)
+        name = ref[len(prefix):]
         with open(os.environ['GITHUB_ENV'], 'w') as env:
           print('RELEASE_NAME=' + name, file=env) 
 
